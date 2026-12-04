@@ -8,11 +8,12 @@ import Capabilities from "./Capabilities";
 import Console from "./Console";
 import Knowledge from "./Knowledge";
 import Quiz from "./Quiz";
+import BookLink from "./BookLink";
 import { buildRequest, PROTOCOL_VERSION, postMcp } from "./jsonrpc";
 import type { Capabilities as CapabilitiesData, Exchange, Session } from "./types";
 
 const workspacePages = ["Capabilities", "Tool Console", "Cases & Audit"];
-const knowledgePages = ["About this Project", "Code Explained", "Tools & Frameworks", "Term Glossary", "API Explorer"];
+const knowledgePages = ["About this Project", "From the Book", "Code Explained", "Tools & Frameworks", "Term Glossary", "API Explorer"];
 // Pages that need no API connection.
 const openPages = ["About this Project", "Tools & Frameworks", "Term Glossary", "API Explorer", "Check My Understanding"];
 const pageIcons: Record<string, typeof Info> = {
@@ -120,6 +121,7 @@ export default function App() {
           page={page} module={module} source={source}
           setModule={(name) => { setModule(name); void loadSource(apiKey, name); }} />}
         {page === "API Explorer" && <ApiExplorer />}
+        {page === "From the Book" && <BookLink />}
         {page === "Check My Understanding" && <Quiz />}
       </main>
     </div>
