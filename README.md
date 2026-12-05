@@ -12,9 +12,11 @@ open http://127.0.0.1:5220                            # the console; connect wit
 
 UI: `http://127.0.0.1:5220` · API and Swagger: `http://127.0.0.1:8220/docs` · MCP endpoint: `POST http://127.0.0.1:8220/mcp` · Jaeger: `http://127.0.0.1:16706`.
 
-> **Status of this run:** the Docker engine was not responding on the machine used for this build
-> (`docker info` could not connect to the daemon), so `docker compose config` and `up --build` were
-> **not** run. The same code was verified natively. See [docs/verification.md](docs/verification.md).
+> **Verification status:** fresh Compose configuration, image builds, backend and UI
+> tests, readiness, HTTP and browser checks are recorded in the
+> [portfolio registry](../project-status.json). The original native-only run remains
+> historical evidence in [docs/verification.md](docs/verification.md).
+> Live Azure deployment and inference remain unverified.
 
 ## Screenshots
 
@@ -124,3 +126,27 @@ Counts and results are in [docs/verification.md](docs/verification.md).
 - Simulated dependency only. Real downstream systems and their reconciliation are deferred.
 - Stateless mode: no server-sent event stream (GET /mcp returns 405), no server-initiated requests.
 - Authentication is static API keys, not OAuth. Production needs an identity provider.
+
+<!-- COMPOSE_CI:START -->
+## Portable Compose CI
+
+The [Compose CI workflow](.github/workflows/compose-ci.yml) runs on pull requests,
+pushes to `main`/`master`, and manual dispatch. It builds images, executes backend
+and frontend tests, starts a fresh fixture stack, and checks readiness, OpenAPI
+and Swagger through the UI proxy.
+This reference project also runs Playwright scenarios; install frontend dependencies and Chromium before running locally.
+
+Run the same checks from this project directory:
+
+```bash
+python3 .github/scripts/compose_ci.py --project-id p20 --browser
+```
+
+CI generates temporary credentials from `.env.example`; it does not read or
+overwrite your `.env`. It removes only its own temporary Compose stack and volumes.
+Safe summaries, redacted logs and available browser screenshots are written to
+`ci-artifacts/` (git-ignored). No Azure credentials or paid model calls are required.
+
+Workflow presence/configuration validation is not a hosted CI success claim,
+live Azure verification or production certification.
+<!-- COMPOSE_CI:END -->
